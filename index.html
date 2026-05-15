@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServiceNow Application Prompt Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0f172a;--panel:#111827;--card:#1f2937;--text:#e5e7eb;--muted:#9ca3af;--orange:#f97316;--yellow:#facc15;--green:#22c55e;}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui;background:linear-gradient(120deg,#0f172a,#1e293b);color:var(--text)}
+    .container{max-width:1200px;margin:auto;padding:24px}
+    .nav{position:sticky;top:0;background:rgba(15,23,42,.85);backdrop-filter:blur(8px);padding:12px 24px;border-bottom:1px solid #334155;z-index:10}
+    .brand{font-family:Poppins,sans-serif;font-weight:700;color:var(--yellow)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media (max-width:960px){.grid{grid-template-columns:1fr}}
+    .card{background:rgba(31,41,55,.9);border:1px solid #374151;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    h1,h2{margin:.2rem 0 1rem} h1{font-family:Poppins,sans-serif;font-size:1.7rem}
+    label{display:block;font-size:.9rem;color:var(--muted);margin:.7rem 0 .2rem}
+    input,select,textarea{width:100%;background:#0b1220;color:var(--text);border:1px solid #334155;border-radius:10px;padding:10px}
+    textarea{min-height:120px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button{background:linear-gradient(90deg,var(--orange),var(--yellow));border:none;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;color:#111827}
+    button.secondary{background:#334155;color:#e5e7eb}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    #output{min-height:360px;white-space:pre-wrap;line-height:1.45}
+    #mindmapWrap{background:#fff;border-radius:12px;overflow:auto;padding:8px;min-height:220px}
+    .muted{color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+  <div class="nav"><span class="brand">ServiceNow Prompt Builder</span></div>
+  <div class="container">
+    <h1>Application Prompt Builder (Inside / Outside ServiceNow)</h1>
+    <p class="muted">Build enterprise-ready prompts + instant mindmap image export for architecture workshops.</p>
+    <div class="grid">
+      <section class="card">
+        <h2>Project Inputs</h2>
+        <label>Application Title</label><input id="title" value="Jaya Bharath Big B Veg & Non-Veg Restaurant Management System" />
+        <div class="row">
+          <div><label>Industry</label><select id="industry"><option>Restaurant</option><option>Healthcare</option><option>Banking</option><option>Education</option><option>Logistics</option><option>Retail</option><option>Government</option></select></div>
+          <div><label>Deployment Type</label><select id="deployment"><option>Inside ServiceNow Platform</option><option>Hybrid (ServiceNow + External Frontend)</option><option>External Frontend with ServiceNow APIs</option></select></div>
+        </div>
+        <label>Target Users (comma separated)</label><input id="users" value="Customers, Employees, Agents, Admins, Managers, Vendors" />
+        <label>Additional Requirements</label><textarea id="extra">Production-ready architecture, enterprise security, audit logging, CI/CD support, scalable workflows, clean modular code, workspace support, service portal support, API-first architecture, long-term maintainability.</textarea>
+        <div class="actions">
+          <button id="generateBtn">Generate Prompt + Mindmap</button>
+          <button id="copyBtn" class="secondary">Copy Prompt</button>
+          <button id="downloadBtn" class="secondary">Download Mindmap SVG</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Generated Prompt</h2>
+        <pre id="output"></pre>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px">
+      <h2>Prompt Mindmap Image</h2>
+      <div id="mindmapWrap"><div id="mindmap"></div></div>
+    </section>
+  </div>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"></script>
+  <script>
+    let lastSvg = '';
+
+    async function renderMindmap(title, industry, deployment) {
+      const code = `mindmap\n  root((ServiceNow App Prompt))\n    Context\n      Title[${title}]\n      Industry[${industry}]\n      Deployment[${deployment}]\n    Platform\n      Inside ServiceNow\n        UI Builder\n        Workspace\n        Service Portal\n        Flow Designer\n      Outside Option\n        Next.js\n        Vercel\n        API Gateway\n    Modules\n      Orders\n      Menu\n      Inventory\n      Customers\n      Staff\n      Reservations\n      Billing\n      Analytics\n      Feedback\n    Security\n      RBAC\n      ACLs\n      OAuth JWT\n      Encryption\n      Audit Logs\n    DevOps\n      GitHub\n      CI/CD\n      ATF\n      Rollback\n    Performance\n      Indexes\n      Queue Jobs\n      Caching\n      Monitoring`;
+
+      const { mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs');
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: 'default' });
+      const id = 'graph-' + Date.now();
+      const { svg } = await mermaid.render(id, code);
+      lastSvg = svg;
+      document.getElementById('mindmap').innerHTML = svg;
+    }
+
+    function buildPrompt() {
+      const title = document.getElementById('title').value.trim();
+      const industry = document.getElementById('industry').value;
+      const deployment = document.getElementById('deployment').value;
+      const users = document.getElementById('users').value.trim();
+      const extra = document.getElementById('extra').value.trim();
+
+      const prompt = `Act as a senior ServiceNow architect, enterprise application engineer, UI/UX designer, DevOps engineer, and ServiceNow SDK developer.\n\nBuild a production-ready enterprise-grade application INSIDE ServiceNow App Builder using ServiceNow SDK, Workspace, Service Portal, Flow Designer, IntegrationHub, and governance standards. Provide optional OUTSIDE PLATFORM architecture when needed.\n\nApplication Title: ${title}\nIndustry: ${industry}\nDeployment Type: ${deployment}\nTarget Users: ${users}\n\nGenerate complete deliverables:\n1) Complete architecture explanation\n2) Production-ready folder structure\n3) Scoped app structure\n4) Table schema with relationships, indexes, choice fields, audit fields\n5) Forms, Workspace, Service Portal and UI Builder hierarchy\n6) Script Includes, Business Rules, Client Scripts\n7) Flow Designer flows, SLA automation, escalation and retry logic\n8) REST API endpoints and IntegrationHub actions\n9) ACL/RBAC/row-level and field-level security model\n10) Reports, analytics dashboards, notifications\n11) CI/CD workflow, ATF strategy, update set strategy, rollback plan\n12) Performance/scalability strategy and long-term maintenance model\n\nInclude example modules: Restaurant dashboard, orders, menu, inventory, customer, staff, reservation, billing, feedback and admin workspace.\n\nAdditional requirements: ${extra}`;
+
+      document.getElementById('output').textContent = prompt;
+      renderMindmap(title, industry, deployment);
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', buildPrompt);
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('output').textContent || '');
+      alert('Prompt copied');
+    });
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if (!lastSvg) return alert('Generate first');
+      const blob = new Blob([lastSvg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'servicenow-prompt-mindmap.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    buildPrompt();
+  </script>
+</body>
+</html>
